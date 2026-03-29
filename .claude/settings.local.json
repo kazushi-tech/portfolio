@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(*)",
+      "Skill(*)",
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "Agent",
+      "NotebookEdit",
+      "WebFetch(*)",
+      "WebSearch(*)",
+      "TodoWrite",
+      "mcp__*",
+      "mcp__plugin_claude-mem_mcp-search__get_observations"
+    ],
+    "defaultMode": "auto"
+  }
+}
