@@ -1,0 +1,42 @@
+/* fade-up reveal (load + IntersectionObserver) */
+.reveal {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity var(--t-slow) var(--ease),
+              transform var(--t-slow) var(--ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal.is-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* hero title char split (set by motion.js) */
+.hero__title .char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.4em);
+  transition: opacity 700ms var(--ease),
+              transform 700ms var(--ease);
+  transition-delay: calc(var(--char-i, 0) * 24ms);
+  will-change: opacity, transform;
+}
+
+.hero__title .char--space {
+  white-space: pre;
+}
+
+.hero__title.is-in .char {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .hero__title .char {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

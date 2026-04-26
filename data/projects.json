@@ -1,0 +1,54 @@
+[
+  {
+    "id": "insight-studio",
+    "name": "Insight Studio",
+    "tagline": "Market Lens AI + 考察スタジオ",
+    "description": "広告運用・競合分析を統合した SaaS ダッシュボード。AI(Market Lens)による市場インサイト生成と、運用データの可視化・考察機能を一つのプラットフォームで提供。",
+    "category": "SaaS Dashboard",
+    "year": 2026,
+    "url": "https://insight-studio-chi.vercel.app",
+    "github": "https://github.com/kazushi-tech/insight-studio",
+    "tech": ["React", "Vite", "Python", "Vercel"],
+    "screenshot": "assets/images/projects/insight-studio.png",
+    "featured": true
+  },
+  {
+    "id": "namae-studio",
+    "name": "赤ちゃん名前診断",
+    "tagline": "大切なお子さまに最高の名前を",
+    "description": "姓名判断（五格）+ 名前候補ジェネレーター + 漢字辞典を備えた、完全クライアントサイドの名付け支援サービス。和モダン × ぬくもりの UI で、API 依存なしに動作。",
+    "category": "Web Service",
+    "year": 2026,
+    "url": "https://namae-studio.com",
+    "github": null,
+    "tech": ["HTML", "CSS", "JavaScript", "Handlebars", "Vercel", "Gemini API (BYOK)"],
+    "screenshot": "assets/images/projects/namae-studio.png",
+    "featured": false
+  },
+  {
+    "id": "blog-studio",
+    "name": "ブログ記事作成スタジオ",
+    "tagline": "AI × ブログ記事制作支援ツール",
+    "description": "構成提案から本文生成まで一貫してサポートする AI 記事作成ツール。執筆の初速を生み、ブログ運営の継続性を支える。",
+    "category": "AI Tool",
+    "year": 2026,
+    "url": null,
+    "github": null,
+    "tech": ["React", "Vite", "Tailwind CSS", "Claude AI"],
+    "screenshot": "assets/images/projects/blog-studio.png",
+    "featured": false
+  },
+  {
+    "id": "kousatsu-agent",
+    "name": "考察作成エージェントシステム",
+    "tagline": "広告データから自動で考察を生成",
+    "description": "広告データを入力すると AI エージェントが自動で考察レポートを生成。Excel 入力からレポート出力まで完全自動化し、運用者の負荷を大幅に軽減する。",
+    "category": "AI Agent",
+    "year": 2026,
+    "url": null,
+    "github": null,
+    "tech": ["React", "Python", "Claude AI", "Render"],
+    "screenshot": "assets/images/projects/kousatsu-agent.png",
+    "featured": false
+  }
+]

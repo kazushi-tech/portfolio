@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kazushi — Web / Product Engineer</title>
+<meta name="description" content="Kazushi — Web / Product Engineer. ユーザー体験を起点に、美しさと機能を兼ねたデジタルプロダクトを構築します。" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+
+<style>
+  /* ---------- tokens ---------- */
+  :root {
+    --bg:        #111113;
+    --bg-alt:    #16171a;
+    --card:      #1a1b1f;
+    --line:      rgba(255, 255, 255, 0.06);
+    --line-2:    rgba(255, 255, 255, 0.10);
+
+    --fg:        #f0f0f2;
+    --fg-2:      #8b8d98;
+    --fg-3:      #5c5e6a;
+
+    --gold:      #c9a44a;
+    --gold-soft: rgba(201, 164, 74, 0.12);
+    --gold-line: rgba(201, 164, 74, 0.35);
+
+    --space-1:  0.25rem;
+    --space-2:  0.5rem;
+    --space-3:  0.75rem;
+    --space-4:  1rem;
+    --space-6:  1.5rem;
+    --space-8:  2rem;
+    --space-10: 3rem;
+    --space-12: 6rem;
+    --space-16: 8rem;
+
+    --radius-card: 16px;
+    --radius-pill: 999px;
+
+    --header-h: 64px;
+
+    --t-fast:  150ms;
+    --t-base:  220ms;
+    --ease:    cubic-bezier(.2, .6, .2, 1);
+
+    --font-sans: "Inter", "Noto Sans JP", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection { background: var(--gold-soft); color: var(--fg); }
+
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+
+  /* ---------- layout primitives ---------- */
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+  }
+
+  .section {
+    padding-block: var(--space-16);
+    position: relative;
+  }
+  .section--alt { background: var(--bg-alt); }
+  .section + .section { border-top: 1px solid var(--line); }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 18px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.7;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--fg);
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  /* ---------- header ---------- */
+  .header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    backdrop-filter: saturate(140%) blur(14px);
+    -webkit-backdrop-filter: saturate(140%) blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .logo {
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo__dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 0 3px var(--gold-soft);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2rem);
+  }
+  .nav__link {
+    font-size: 14px;
+    color: var(--fg-2);
+    transition: color var(--t-fast) var(--ease);
+  }
+  .nav__link:hover { color: var(--fg); }
+  .nav__link--mobile-hide { display: inline; }
+  @media (max-width: 640px) {
+    .nav__link--mobile-hide { display: none; }
+  }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    --bg-btn: transparent;
+    --fg-btn: var(--fg);
+    --bd-btn: var(--line-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: 0.005em;
+    color: var(--fg-btn);
+    background: var(--bg-btn);
+    border: 1px solid var(--bd-btn);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: transform var(--t-fast) var(--ease),
+                background var(--t-fast) var(--ease),
+                border-color var(--t-fast) var(--ease),
+                color var(--t-fast) var(--ease);
+  }
+  .btn:hover { border-color: rgba(255,255,255,0.18); }
+  .btn:active { transform: translateY(1px); }
+
+  .btn--gold {
+    --bg-btn: var(--gold);
+    --fg-btn: #1a1408;
+    --bd-btn: var(--gold);
+    font-weight: 600;
+  }
+  .btn--gold:hover {
+    --bg-btn: #d6b257;
+    --bd-btn: #d6b257;
+  }
+  .btn--ghost {
+    --bg-btn: transparent;
+    --fg-btn: var(--fg);
+  }
+  .btn--lg { height: 44px; padding: 0 22px; font-size: 14px; }
+  .btn__arrow {
+    display: inline-block;
+    transition: transform var(--t-base) var(--ease);
+  }
+  .btn:hover .btn__arrow { transform: translate(2px, -2px); }
+
+  /* ---------- hero ---------- */
+  .hero {
+    padding-top: calc(var(--header-h) + var(--space-16));
+    padding-bottom: var(--space-16);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: -20% -10% auto auto;
+    width: 70vw; height: 70vw;
+    max-width: 900px; max-height: 900px;
+    background: radial-gradient(circle at 30% 30%,
+      rgba(201, 164, 74, 0.10) 0%,
+      rgba(201, 164, 74, 0.04) 28%,
+      transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: auto auto -30% -10%;
+    width: 60vw; height: 60vw;
+    max-width: 700px; max-height: 700px;
+    background: radial-gradient(circle at 60% 60%,
+      rgba(120, 130, 200, 0.06) 0%,
+      transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hero__inner { position: relative; z-index: 1; max-width: 880px; }
+  .hero__avail {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px 6px 10px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    color: var(--fg-2);
+    margin-bottom: var(--space-8);
+  }
+  .hero__avail::before {
+    content: "";
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #6dd58c;
+    box-shadow: 0 0 0 3px rgba(109, 213, 140, 0.18);
+  }
+  .hero__title {
+    font-size: clamp(2.5rem, 6.2vw, 5rem);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+    margin-bottom: var(--space-6);
+  }
+  .hero__title em {
+    font-style: normal;
+    color: var(--fg-2);
+  }
+  .hero__sub {
+    font-size: clamp(1rem, 1.5vw, 1.125rem);
+    color: var(--fg-2);
+    max-width: 56ch;
+    line-height: 1.7;
+    margin-bottom: var(--space-8);
+  }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero__meta {
+    margin-top: var(--space-12);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-6);
+    border-top: 1px solid var(--line);
+    padding-top: var(--space-6);
+    max-width: 720px;
+  }
+  .hero__meta-item .k {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+    margin-bottom: 6px;
+  }
+  .hero__meta-item .v { font-size: 14px; color: var(--fg); }
+
+  /* ---------- section heading ---------- */
+  .sec-head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-6);
+    margin-bottom: var(--space-10);
+    flex-wrap: wrap;
+  }
+  .sec-head__left { display: flex; flex-direction: column; gap: 14px; }
+  .sec-head__title {
+    font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+  .sec-head__sub {
+    color: var(--fg-2);
+    max-width: 50ch;
+    font-size: 15px;
+  }
+
+  /* ---------- featured ---------- */
+  .featured__grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    .featured__grid { grid-template-columns: 1fr; }
+  }
+
+  .browser {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.04) inset,
+      0 30px 60px -30px rgba(0,0,0,0.6);
+  }
+  .browser__bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(to bottom, rgba(255,255,255,0.02), transparent);
+  }
+  .browser__dots { display: inline-flex; gap: 6px; }
+  .browser__dots span {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(255,255,255,0.10);
+  }
+  .browser__url {
+    flex: 1;
+    height: 24px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--fg-3);
+    letter-spacing: 0.02em;
+  }
+  .browser__body {
+    aspect-ratio: 16 / 10;
+    position: relative;
+    background: #0f1012;
+  }
+  .browser__body img,
+  .browser__body .ph {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+
+  /* placeholder used until the user drops in real images */
+  .ph {
+    background-color: #14151a;
+    background-image:
+      linear-gradient(135deg,
+        rgba(255,255,255,0.025) 0 2px,
+        transparent 2px 16px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fg-3);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-align: center;
+    padding: 1rem;
+  }
+  .ph span { opacity: 0.8; }
+
+  .featured__body { display: flex; flex-direction: column; gap: var(--space-6); }
+  .featured__title {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    line-height: 1.15;
+  }
+  .featured__desc { color: var(--fg-2); font-size: 15.5px; line-height: 1.75; }
+
+  /* ---------- pills / badges ---------- */
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 11px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line-2);
+    background: rgba(255,255,255,0.025);
+    font-size: 12px;
+    color: var(--fg-2);
+    letter-spacing: 0.01em;
+  }
+  .pill--mono { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.02em; }
+
+  /* ---------- works grid ---------- */
+  .works__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-6);
+  }
+  @media (max-width: 1000px) { .works__grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px)  { .works__grid { grid-template-columns: 1fr; } }
+
+  .work {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--t-base) var(--ease),
+                border-color var(--t-base) var(--ease),
+                background var(--t-base) var(--ease);
+    cursor: pointer;
+  }
+  .work:hover {
+    border-color: var(--line-2);
+    background: #1d1e23;
+    transform: translateY(-2px);
+  }
+  .work__media {
+    aspect-ratio: 16 / 10;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+  }
+  .work__media img,
+  .work__media .ph {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 600ms var(--ease);
+  }
+  .work:hover .work__media img,
+  .work:hover .work__media .ph { transform: scale(1.03); }
+
+  .work__body {
+    padding: 20px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+  .work__cat {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+  }
+  .work__title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .work__desc {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--fg-2);
+    flex: 1;
+  }
+  .work__foot { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+
+  /* ---------- about ---------- */
+  .about__grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+  @media (max-width: 900px) { .about__grid { grid-template-columns: 1fr; } }
+
+  .about__copy p {
+    color: var(--fg-2);
+    font-size: 16px;
+    line-height: 1.8;
+    margin: 0 0 var(--space-4);
+  }
+  .about__copy p:first-of-type { color: var(--fg); }
+
+  .skills { display: flex; flex-direction: column; gap: var(--space-6); }
+  .skills__group { display: flex; flex-direction: column; gap: 10px; }
+  .skills__label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+  }
+
+  /* ---------- contact ---------- */
+  .contact { text-align: center; }
+  .contact__inner {
+    max-width: 640px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-6);
+  }
+  .contact__title {
+    font-size: clamp(2.5rem, 6vw, 4.25rem);
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+  .contact__title em {
+    font-style: normal;
+    color: var(--gold);
+  }
+  .contact__sub {
+    color: var(--fg-2);
+    font-size: 16px;
+    line-height: 1.7;
+    max-width: 48ch;
+  }
+  .contact__email {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--fg);
+    border-bottom: 1px dashed var(--line-2);
+    padding-bottom: 2px;
+    transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  }
+  .contact__email:hover { border-color: var(--gold); color: var(--gold); }
+  .contact__socials { display: flex; gap: 10px; }
+  .icon-btn {
+    width: 40px; height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line-2);
+    border-radius: 50%;
+    color: var(--fg-2);
+    transition: color var(--t-fast) var(--ease),
+                border-color var(--t-fast) var(--ease),
+                background var(--t-fast) var(--ease);
+  }
+  .icon-btn:hover { color: var(--fg); border-color: rgba(255,255,255,0.22); background: rgba(255,255,255,0.03); }
+  .icon-btn svg { width: 18px; height: 18px; }
+
+  /* ---------- footer ---------- */
+  .footer {
+    border-top: 1px solid var(--line);
+    padding-block: var(--space-8);
+    color: var(--fg-3);
+    font-size: 13px;
+  }
+  .footer__inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* ---------- stagger fade-in (load only) ---------- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 600ms var(--ease), transform 600ms var(--ease);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal.is-in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ============================ HEADER ============================ -->
+<header class="header" role="banner">
+  <div class="container header__inner">
+    <a href="#top" class="logo" aria-label="Kazushi — home">
+      <span class="logo__dot" aria-hidden="true"></span>
+      Kazushi
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="nav__link" href="#works">Works</a>
+      <a class="nav__link nav__link--mobile-hide" href="#about">About</a>
+      <a class="nav__link" href="#contact">Contact</a>
+      <a class="btn btn--gold" href="#contact" aria-label="Hire me">Hire Me</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============================ HERO ============================ -->
+  <section class="section hero" aria-labelledby="hero-title">
+    <div class="container hero__inner">
+      <div class="reveal" style="--reveal-delay: 0ms;">
+        <span class="hero__avail">Available for new projects · 2026 Q2</span>
+      </div>
+      <h1 id="hero-title" class="hero__title reveal" style="--reveal-delay: 80ms;">
+        Building digital products <em>with care.</em>
+      </h1>
+      <p class="hero__sub reveal" style="--reveal-delay: 160ms;">
+        ユーザー体験を起点に、美しさと機能を兼ねたデジタルプロダクトを構築します。Web、AI、プロダクトの境界を行き来しながら、丁寧に作ることを大切にしています。
+      </p>
+      <div class="hero__ctas reveal" style="--reveal-delay: 240ms;">
+        <a href="#works" class="btn btn--lg btn--gold">View Works</a>
+        <a href="#contact" class="btn btn--lg btn--ghost">Contact <span class="btn__arrow" aria-hidden="true">↗</span></a>
+      </div>
+
+      <dl class="hero__meta reveal" style="--reveal-delay: 360ms;">
+        <div class="hero__meta-item">
+          <dt class="k">Role</dt>
+          <dd class="v">Web / Product Engineer</dd>
+        </div>
+        <div class="hero__meta-item">
+          <dt class="k">Based in</dt>
+          <dd class="v">Tokyo, Japan</dd>
+        </div>
+        <div class="hero__meta-item">
+          <dt class="k">Focus</dt>
+          <dd class="v">Web · AI · Design Systems</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============================ FEATURED ============================ -->
+  <section class="section section--alt" id="featured" aria-labelledby="featured-title">
+    <div class="container">
+      <div class="featured__grid">
+
+        <div class="reveal" style="--reveal-delay: 0ms;">
+          <figure class="browser" aria-label="Insight Studio preview">
+            <div class="browser__bar">
+              <span class="browser__dots" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span class="browser__url">insight-studio.app</span>
+            </div>
+            <div class="browser__body">
+              <img
+                src="assets/images/projects/insight-studio.png"
+                alt="Insight Studio — product preview"
+                loading="lazy"
+                onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',innerHTML:'<span>assets/images/projects/insight-studio.png</span>'}));"
+              />
+            </div>
+          </figure>
+        </div>
+
+        <div class="featured__body">
+          <span class="eyebrow reveal" style="--reveal-delay: 60ms;">Featured Project</span>
+          <h2 id="featured-title" class="featured__title reveal" style="--reveal-delay: 120ms;">Insight Studio</h2>
+          <p class="featured__desc reveal" style="--reveal-delay: 180ms;">
+            生のリサーチ素材を構造化されたインサイトへと変換する、AI ネイティブなワークスペース。チームが定性データを協働で読み解き、エビデンスを残しながら意思決定へ繋げる体験を設計しました。設計から実装、デプロイまで一貫して担当。
+          </p>
+          <div class="pill-row reveal" style="--reveal-delay: 240ms;">
+            <span class="pill pill--mono">React</span>
+            <span class="pill pill--mono">Vite</span>
+            <span class="pill pill--mono">Python</span>
+            <span class="pill pill--mono">Vercel</span>
+          </div>
+          <div class="hero__ctas reveal" style="--reveal-delay: 300ms;">
+            <a href="#" class="btn btn--gold">View Live <span class="btn__arrow" aria-hidden="true">↗</span></a>
+            <a href="#" class="btn btn--ghost">View on GitHub <span class="btn__arrow" aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ WORKS ============================ -->
+  <section class="section" id="works" aria-labelledby="works-title">
+    <div class="container">
+      <header class="sec-head">
+        <div class="sec-head__left">
+          <span class="eyebrow">Selected Works</span>
+          <h2 id="works-title" class="sec-head__title">Works <span style="color: var(--fg-3); font-weight: 500;">(03)</span></h2>
+        </div>
+        <p class="sec-head__sub">小さな実験から、実運用まで。直近で取り組んでいるプロジェクトのうち、特にプロダクト性のあるものを掲載しています。</p>
+      </header>
+
+      <div class="works__grid" id="works-grid">
+        <!-- cards rendered from data below -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ ABOUT ============================ -->
+  <section class="section section--alt" id="about" aria-labelledby="about-title">
+    <div class="container">
+      <header class="sec-head">
+        <div class="sec-head__left">
+          <span class="eyebrow">About</span>
+          <h2 id="about-title" class="sec-head__title">A short introduction.</h2>
+        </div>
+      </header>
+
+      <div class="about__grid">
+        <div class="about__copy">
+          <p>Web とプロダクトの間を行き来しながら、ユーザー体験を起点にものを作るエンジニアです。</p>
+          <p>フロントエンドの実装からバックエンド、最近では LLM を組み込んだ業務向けエージェントの設計まで、領域をまたいで一気通貫で関わることを得意としています。</p>
+          <p>「機能は十分か」だけでなく「触っていて気持ち良いか」まで含めて、丁寧に仕上げることを大切にしています。</p>
+        </div>
+
+        <div class="skills" aria-label="Skills">
+          <div class="skills__group">
+            <div class="skills__label">Frontend</div>
+            <div class="pill-row">
+              <span class="pill">TypeScript</span>
+              <span class="pill">React</span>
+              <span class="pill">Next.js</span>
+              <span class="pill">Vite</span>
+              <span class="pill">CSS Architecture</span>
+            </div>
+          </div>
+          <div class="skills__group">
+            <div class="skills__label">Backend</div>
+            <div class="pill-row">
+              <span class="pill">Node.js</span>
+              <span class="pill">Python</span>
+              <span class="pill">FastAPI</span>
+              <span class="pill">PostgreSQL</span>
+            </div>
+          </div>
+          <div class="skills__group">
+            <div class="skills__label">AI</div>
+            <div class="pill-row">
+              <span class="pill">LLM Orchestration</span>
+              <span class="pill">RAG</span>
+              <span class="pill">Agent Design</span>
+              <span class="pill">Evaluation</span>
+            </div>
+          </div>
+          <div class="skills__group">
+            <div class="skills__label">Design</div>
+            <div class="pill-row">
+              <span class="pill">Figma</span>
+              <span class="pill">Design Systems</span>
+              <span class="pill">Interaction Design</span>
+            </div>
+          </div>
+          <div class="skills__group">
+            <div class="skills__label">Infrastructure</div>
+            <div class="pill-row">
+              <span class="pill">Vercel</span>
+              <span class="pill">Cloudflare</span>
+              <span class="pill">Docker</span>
+              <span class="pill">GitHub Actions</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ CONTACT ============================ -->
+  <section class="section contact" id="contact" aria-labelledby="contact-title">
+    <div class="container">
+      <div class="contact__inner">
+        <span class="eyebrow">Contact</span>
+        <h2 id="contact-title" class="contact__title">Let's <em>talk.</em></h2>
+        <p class="contact__sub">お仕事のご相談、技術トピックでの雑談、いずれも歓迎です。気軽にメッセージください。</p>
+
+        <a class="btn btn--lg btn--gold" href="mailto:hello@kazushi.dev">
+          hello@kazushi.dev
+          <span class="btn__arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <div class="contact__socials" aria-label="Social links">
+          <a class="icon-btn" href="#" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.24 3.34.95.1-.74.4-1.24.72-1.53-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.05.78 2.13v3.16c0 .31.21.68.8.56A10.51 10.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+            </svg>
+          </a>
+          <a class="icon-btn" href="#" aria-label="X (Twitter)">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.244 2H21l-6.52 7.45L22.5 22h-6.79l-4.78-6.27L5.2 22H2.43l7.02-8.02L1.5 2h6.94l4.32 5.71L18.244 2Zm-2.39 18.4h1.65L8.27 3.51H6.5l9.354 16.89Z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================ FOOTER ============================ -->
+<footer class="footer">
+  <div class="container footer__inner">
+    <div>© 2026 Kazushi.</div>
+    <div>Built with care.</div>
+  </div>
+</footer>
+
+<!-- ============================ DATA + SCRIPT ============================ -->
+<script>
+  // Works data — kept simple so it can later be replaced with a JSON fetch.
+  const WORKS = [
+    {
+      id: "name-diagnosis",
+      title: "名前診断スタジオ",
+      category: "Consumer Web",
+      description:
+        "名前から特徴や相性を生成する、軽快に遊べる診断アプリ。シェアしたくなる結果体験と、無駄を削いだ入力フローに注力しました。",
+      tech: ["Next.js", "TypeScript", "OpenAI"],
+    },
+    {
+      id: "blog-studio",
+      title: "ブログ記事作成スタジオ",
+      category: "AI Workflow",
+      description:
+        "アイデア出しから構成、執筆、推敲まで、ブログ記事の制作工程を AI と人で分担できるエディタ。長文ワークフローを整理し、迷子にならない UI を設計。",
+      tech: ["React", "FastAPI", "LLM"],
+    },
+    {
+      id: "research-agent",
+      title: "考察作成エージェントシステム",
+      category: "Agent System",
+      description:
+        "リサーチ対象を入力するとエージェントが情報収集・要約・反証検討までを行うシステム。中間出力をすべて可視化し、人間が介入できる協働モデルを採用。",
+      tech: ["Python", "LangGraph", "Postgres"],
+    },
+  ];
+
+  // Render works grid
+  (function renderWorks() {
+    const grid = document.getElementById("works-grid");
+    if (!grid) return;
+    const html = WORKS.map((w, i) => `
+      <article class="work reveal" style="--reveal-delay: ${i * 80}ms;" aria-labelledby="work-${w.id}">
+        <div class="work__media">
+          <img
+            src="assets/images/projects/${w.id}.png"
+            alt="${w.title} — preview"
+            loading="lazy"
+            onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',innerHTML:'<span>assets/images/projects/${w.id}.png</span>'}));"
+          />
+        </div>
+        <div class="work__body">
+          <span class="work__cat">${w.category}</span>
+          <h3 class="work__title" id="work-${w.id}">${w.title}</h3>
+          <p class="work__desc">${w.description}</p>
+          <div class="work__foot">
+            ${w.tech.map(t => `<span class="pill pill--mono">${t}</span>`).join("")}
+          </div>
+        </div>
+      </article>
+    `).join("");
+    grid.innerHTML = html;
+  })();
+
+  // Stagger fade-in: trigger once on load (and once when each section enters view, so
+  // anything not visible at first paint still gets the reveal — but no scroll-jank parallax).
+  (function reveal() {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const items = document.querySelectorAll(".reveal");
+
+    if (reduce) {
+      items.forEach(el => el.classList.add("is-in"));
+      return;
+    }
+
+    // initial paint reveal
+    requestAnimationFrame(() => {
+      document.querySelectorAll(".hero .reveal, .header .reveal").forEach(el => el.classList.add("is-in"));
+    });
+
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-in");
+            io.unobserve(e.target);
+          }
+        }
+      }, { rootMargin: "0px 0px -10% 0px", threshold: 0.05 });
+
+      items.forEach(el => {
+        if (!el.classList.contains("is-in")) io.observe(el);
+      });
+    } else {
+      items.forEach(el => el.classList.add("is-in"));
+    }
+  })();
+</script>
+
+</body>
+</html>
